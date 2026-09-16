@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Problemas de Análisis · Matemáticas II</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/computer-modern@0.1.2/cmu-serif.css">
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+  <script defer src="data/config.js?v=20260917"></script>
+  <script defer src="data/analisis/base.js?v=20260917"></script>
+  <script defer src="data/analisis/cd-1.js?v=20260917"></script>
+  <script defer src="data/analisis/cd-2.js?v=20260917"></script>
+  <script defer src="data/analisis/cd-3.js?v=20260917"></script>
+  <script defer src="data/analisis/int-1.js?v=20260917"></script>
+  <script defer src="data/analisis/int-2.js?v=20260917"></script>
+  <script defer src="data/analisis/pau.js?v=20260917"></script>
+  <style>
+    @page {
+      size: A4;
+      margin: 17mm 18mm 18mm 16mm;
+      @bottom-left { content: "Matemáticas II · Problemas de Análisis"; font: 8pt 'Public Sans', Arial, sans-serif; color: #6B6B6B; }
+      @bottom-right { content: counter(page); font: 8pt 'Public Sans', Arial, sans-serif; color: #6B6B6B; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #1A1A1A; font: 11pt/1.55 'CMU Serif', 'Latin Modern Roman', Georgia, serif; }
+    .ui { font-family: 'Public Sans', Arial, sans-serif; }
+
+    /* Portada e índice */
+    .cover { margin: 0 0 6mm; }
+    .cover .ui { font-size: 9pt; color: #6B6B6B; }
+    .cover h1 { font: 400 27pt/1.05 'CMU Serif', Georgia, serif; margin: 1mm 0 2mm; }
+    .cover p { font-size: 11pt; color: #6B6B6B; margin: 0; max-width: 150mm; }
+    h2.indice { font: 400 17pt/1.2 'CMU Serif', Georgia, serif; margin: 0 0 2mm; }
+    table.idx { width: 100%; border-collapse: collapse; }
+    table.idx th { font: 600 8.5pt/1.3 'Public Sans', Arial, sans-serif; color: #6B6B6B; text-align: left; padding: 0 3mm 2mm 0; border-bottom: 0.8pt solid #1A1A1A; }
+    table.idx td { vertical-align: top; padding: 1.7mm 3mm 1.7mm 0; border-bottom: 0.5pt solid #D9D9D5; }
+    table.idx td.sec { font-size: 11pt; line-height: 1.35; width: 34%; }
+    table.idx td.nums { font: 9pt/1.5 'Public Sans', Arial, sans-serif; }
+    table.idx td.vacio { color: #9A9A96; }
+    table.idx tr { break-inside: avoid; }
+
+    /* Ejercicios */
+    .tanda { break-before: page; }
+    .tanda h2 { font: 600 9pt/1.3 'Public Sans', Arial, sans-serif; color: #6B6B6B; margin: 0 0 6mm; padding-bottom: 2mm; border-bottom: 0.8pt solid #1A1A1A; }
+    article { display: grid; grid-template-columns: 15mm minmax(0, 1fr); column-gap: 4mm; break-inside: avoid; margin: 0 0 5.5mm; }
+    .num { text-align: right; font: 700 12pt/1.45 'CMU Serif', Georgia, serif; }
+    .src { grid-column: 2; font: 8.5pt/1.4 'Public Sans', Arial, sans-serif; color: #6B6B6B; margin-top: 1mm; }
+    .enun p { margin: 0 0 1mm; }
+    .parts { list-style: none; margin: 0; padding: 0; }
+    .parts li { display: flex; gap: 2mm; margin: .7mm 0; }
+    .parts .l { font-weight: 700; flex: none; min-width: 6mm; }
+    .katex { font-size: 1.04em; }
+    .katex-display { margin: 1.5mm 0; text-align: left; }
+    .katex-display > .katex { text-align: left; }
+  </style>
+</head>
+<body>
+  <main id="doc"></main>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const D = window.M2;
+      const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const porNumero = (a, b) => a.num - b.num;
+      // listado.html?serie=cd  → Continuidad, derivabilidad y aplicaciones
+      // listado.html?serie=int → Integrales
+      const SERIES = {
+        cd: { titulo: 'Continuidad, derivabilidad y aplicaciones', texto: 'Ejercicios de la selectividad de Castilla y León del dosier de continuidad, derivabilidad y aplicaciones de la derivada.' },
+        int: { titulo: 'Integrales', texto: 'Ejercicios de la selectividad de Castilla y León del dosier de integrales.' }
+      };
+      const serie = SERIES[new URLSearchParams(location.search).get('serie')] ? new URLSearchParams(location.search).get('serie') : 'cd';
+      const S = SERIES[serie];
+      const items = D.listado.filter(p => p.serie === serie).sort((a, b) => a.num - b.num);
+
+      document.title = `${S.titulo} · Matemáticas II`;
+      const pie = document.createElement('style');
+      pie.textContent = `@page { @bottom-left { content: "Matemáticas II · ${S.titulo}"; } }`;
+      document.head.appendChild(pie);
+
+      const filasIndice = D.temasAnalisis.map(tema => {
+        const nums = items.filter(p => p.tema === tema.id).map(p => p.num);
+        return nums.length ? `<tr><td class="sec">${esc(tema.nombre)}</td><td class="nums">${nums.join(', ')}</td></tr>` : '';
+      }).join('');
+
+      const ejercicio = p => `
+        <article>
+          <div class="num">${p.num}.</div>
+          <div class="enun">
+            ${p.enunciado ? `<p>${esc(p.enunciado)}</p>` : ''}
+            ${p.partes.length ? `<ul class="parts">${p.partes.map(x => `<li><span class="l">${esc(x.letra)})</span><span>${esc(x.texto)}</span></li>`).join('')}</ul>` : ''}
+          </div>
+          <div class="src">${esc(p.fuente)}</div>
+        </article>`;
+
+      document.getElementById('doc').innerHTML = `
+        <div class="cover">
+          <div class="ui">Matemáticas II · Problemas de Análisis · Curso ${esc(D.config.curso)}</div>
+          <h1>${esc(S.titulo)}</h1>
+          <p>${esc(S.texto)}</p>
+        </div>
+        <h2 class="indice">Índice</h2>
+        <table class="idx">
+          <thead><tr><th>Sección</th><th>Ejercicios (${items[0].num}–${items[items.length - 1].num})</th></tr></thead>
+          <tbody>${filasIndice}</tbody>
+        </table>
+        <section class="tanda">
+          ${items.map(ejercicio).join('')}
+        </section>`;
+
+      renderMathInElement(document.body, {
+        delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+        macros: { '\\sin': '\\operatorname{sen}', '\\tan': '\\operatorname{tg}', '\\arcsin': '\\operatorname{arcsen}', '\\arctan': '\\operatorname{arctg}' },
+        throwOnError: false
+      });
+    });
+  </script>
+</body>
+</html>
