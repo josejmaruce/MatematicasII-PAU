@@ -1,0 +1,289 @@
+{
+  "actualizado": "2026-12-02",
+  "total": 94,
+  "alcance": "Fotografías aportadas (2003–2023) y ejercicios de álgebra de las propuestas oficiales de Matemáticas II 2010–2026. Septiembre 2003 y junio 2016 contrastados con copias del documento original. No es un catálogo exhaustivo de todas las cuestiones de 2003–2009.",
+  "temas": [
+    {
+      "id": "matrices",
+      "nombre": "Álgebra de matrices: operaciones y productos",
+      "ejercicios": 8
+    },
+    {
+      "id": "determinantes",
+      "nombre": "Determinantes y sus propiedades",
+      "ejercicios": 3
+    },
+    {
+      "id": "rango",
+      "nombre": "Rango de matrices",
+      "ejercicios": 8
+    },
+    {
+      "id": "inversas",
+      "nombre": "Matrices inversas",
+      "ejercicios": 6
+    },
+    {
+      "id": "ecuaciones",
+      "nombre": "Ecuaciones matriciales",
+      "ejercicios": 18
+    },
+    {
+      "id": "sistemas",
+      "nombre": "Sistemas lineales con parámetros",
+      "ejercicios": 50
+    },
+    {
+      "id": "modelizacion",
+      "nombre": "Planteamiento y problemas de sistemas",
+      "ejercicios": 1
+    }
+  ],
+  "anios": [
+    {
+      "anio": 2003,
+      "ejercicios": 4,
+      "convocatorias": [
+        "Junio",
+        "Septiembre"
+      ]
+    },
+    {
+      "anio": 2004,
+      "ejercicios": 2,
+      "convocatorias": [
+        "Junio",
+        "Septiembre"
+      ]
+    },
+    {
+      "anio": 2005,
+      "ejercicios": 2,
+      "convocatorias": [
+        "Junio",
+        "Septiembre"
+      ]
+    },
+    {
+      "anio": 2006,
+      "ejercicios": 3,
+      "convocatorias": [
+        "Junio",
+        "Septiembre"
+      ]
+    },
+    {
+      "anio": 2007,
+      "ejercicios": 3,
+      "convocatorias": [
+        "Junio",
+        "Septiembre"
+      ]
+    },
+    {
+      "anio": 2008,
+      "ejercicios": 3,
+      "convocatorias": [
+        "Junio",
+        "Septiembre"
+      ]
+    },
+    {
+      "anio": 2009,
+      "ejercicios": 2,
+      "convocatorias": [
+        "Junio",
+        "Septiembre"
+      ]
+    },
+    {
+      "anio": 2010,
+      "ejercicios": 8,
+      "convocatorias": [
+        "Junio (fase específica)",
+        "Junio (fase general)",
+        "Septiembre (fase específica)",
+        "Septiembre (fase general)"
+      ]
+    },
+    {
+      "anio": 2011,
+      "ejercicios": 4,
+      "convocatorias": [
+        "Junio",
+        "Septiembre"
+      ]
+    },
+    {
+      "anio": 2012,
+      "ejercicios": 4,
+      "convocatorias": [
+        "Junio",
+        "Septiembre"
+      ]
+    },
+    {
+      "anio": 2013,
+      "ejercicios": 4,
+      "convocatorias": [
+        "Junio",
+        "Septiembre"
+      ]
+    },
+    {
+      "anio": 2014,
+      "ejercicios": 4,
+      "convocatorias": [
+        "Junio",
+        "Septiembre"
+      ]
+    },
+    {
+      "anio": 2015,
+      "ejercicios": 4,
+      "convocatorias": [
+        "Junio",
+        "Septiembre"
+      ]
+    },
+    {
+      "anio": 2016,
+      "ejercicios": 4,
+      "convocatorias": [
+        "Junio",
+        "Septiembre"
+      ]
+    },
+    {
+      "anio": 2017,
+      "ejercicios": 4,
+      "convocatorias": [
+        "Junio",
+        "Septiembre"
+      ]
+    },
+    {
+      "anio": 2018,
+      "ejercicios": 4,
+      "convocatorias": [
+        "Julio",
+        "Junio"
+      ]
+    },
+    {
+      "anio": 2019,
+      "ejercicios": 4,
+      "convocatorias": [
+        "Julio",
+        "Junio"
+      ]
+    },
+    {
+      "anio": 2020,
+      "ejercicios": 4,
+      "convocatorias": [
+        "Julio",
+        "Septiembre"
+      ]
+    },
+    {
+      "anio": 2021,
+      "ejercicios": 4,
+      "convocatorias": [
+        "Julio",
+        "Junio"
+      ]
+    },
+    {
+      "anio": 2022,
+      "ejercicios": 4,
+      "convocatorias": [
+        "Julio",
+        "Junio"
+      ]
+    },
+    {
+      "anio": 2023,
+      "ejercicios": 4,
+      "convocatorias": [
+        "Julio",
+        "Junio"
+      ]
+    },
+    {
+      "anio": 2024,
+      "ejercicios": 8,
+      "convocatorias": [
+        "Julio (fase general)",
+        "Julio (mejora de nota)",
+        "Junio (fase general)",
+        "Junio (mejora de nota)"
+      ]
+    },
+    {
+      "anio": 2025,
+      "ejercicios": 3,
+      "convocatorias": [
+        "Julio",
+        "Junio"
+      ]
+    },
+    {
+      "anio": 2026,
+      "ejercicios": 3,
+      "convocatorias": [
+        "Julio",
+        "Junio"
+      ]
+    }
+  ],
+  "incidencias": [
+    "Los ejercicios 17 y 19 de las fotografías son idénticos y se publican una sola vez.",
+    "El modelo 0 del curso 2016–17 no se cuenta como convocatoria celebrada.",
+    "La fotografía fecha en septiembre 2018 el problema de los tres números; el documento oficial corresponde a julio de 2018.",
+    "Los enlaces de junio y septiembre de 2016 de la USAL descargan el mismo examen (propuesta 1/2016, septiembre). Junio se contrasta con una copia original de la propuesta 2/2016.",
+    "Se mantienen separadas las fases general y específica de 2010 y la mejora de nota de 2024.",
+    "Las fechas de 2003–2009 proceden de las anotaciones de las fotografías, salvo septiembre 2003, contrastado con el documento original."
+  ],
+  "fuentes": [
+    "https://compartetusclases.com/wp-content/uploads/2021/01/MATS03.pdf",
+    "https://compartetusclases.com/wp-content/uploads/2021/01/MatematicasII_junio_2016.pdf",
+    "https://usal.es/files/PAU/Matematicas II sept13.pdf",
+    "https://usal.es/files/PAU/Matematicasjun2013.pdf",
+    "https://usal.es/files/PAU/Matemáticas_II_sept_2014.pdf",
+    "https://usal.es/files/acceso/Matem%C3%A1ticas_II_Sept_2017.pdf",
+    "https://usal.es/files/acceso/Matem%C3%A1ticas_Jun_2017.pdf",
+    "https://usal.es/files/acceso/MatematicasII_sept_2016.pdf",
+    "https://usal.es/files/acceso/mat_junio_2012.pdf",
+    "https://usal.es/files/acceso/matematicas_ebau_julio_2021.pdf",
+    "https://usal.es/files/acceso/matematicas_ebau_julio_2022.pdf",
+    "https://usal.es/files/acceso/matematicas_ebau_julio_2023.pdf",
+    "https://usal.es/files/acceso/matematicas_ebau_junio_2022.pdf",
+    "https://usal.es/files/acceso/matematicas_ii_ebau_2020.pdf",
+    "https://usal.es/files/acceso/matematicas_ii_ebau_junio_2021.pdf",
+    "https://usal.es/files/acceso/matematicas_ii_ebau_junio_2023.pdf",
+    "https://usal.es/files/acceso/matematicas_ii_fase_general_ebau_julio_2024.pdf",
+    "https://usal.es/files/acceso/matematicas_ii_fase_general_ebau_junio_2024.pdf",
+    "https://usal.es/files/acceso/matematicas_ii_fase_mejora_nota_ebau_julio_2024.pdf",
+    "https://usal.es/files/acceso/matematicas_ii_fase_mejora_nota_ebau_junio_2024.pdf",
+    "https://usal.es/files/acceso/matematicas_ii_julio_2019.pdf",
+    "https://usal.es/files/acceso/matematicas_ii_jun_2018.pdf",
+    "https://usal.es/files/acceso/matematicas_ii_pau_julio_2025.pdf",
+    "https://usal.es/files/acceso/matematicas_ii_pau_junio_2025.pdf",
+    "https://usal.es/files/acceso/matematicas_ii_sept_2020.pdf",
+    "https://usal.es/files/acceso/matematicas_julio_2018.pdf",
+    "https://usal.es/files/acceso/matematicas_jun_2015.pdf",
+    "https://usal.es/files/acceso/matematicas_junio_2014.pdf",
+    "https://usal.es/files/acceso/matematicas_junio_2019.pdf",
+    "https://usal.es/files/acceso/matematicas_pau_julio_2026.pdf",
+    "https://usal.es/files/acceso/matematicas_pau_junio_2026_0.pdf",
+    "https://usal.es/files/acceso/matematicas_sept_2015.pdf",
+    "https://usal.es/files/acceso/mats_sept_2012.pdf",
+    "https://usal.es/webusal/files/MATJ2011.pdf",
+    "https://usal.es/webusal/files/MATS2011.pdf",
+    "https://usal.es/webusal/files/acceso_grados/pau/2010/MATEJ2010.pdf",
+    "https://usal.es/webusal/files/acceso_grados/pau/2010/MATES2010.pdf",
+    "https://usal.es/webusal/files/acceso_grados/pau/2010/MATGJ2010.pdf",
+    "https://usal.es/webusal/files/acceso_grados/pau/2010/MATGS2010.pdf"
+  ]
+}

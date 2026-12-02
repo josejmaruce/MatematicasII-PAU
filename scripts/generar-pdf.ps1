@@ -11,7 +11,8 @@ $perfil = Join-Path $env:TEMP 'edge-pdf-mates2'
 $puerto = 8765
 $pdfs = @(
   @{ serie = 'cd';  archivo = 'problemas-funciones.pdf' },
-  @{ serie = 'int'; archivo = 'problemas-integrales.pdf' }
+  @{ serie = 'int'; archivo = 'problemas-integrales.pdf' },
+  @{ serie = 'alg'; archivo = 'problemas-algebra.pdf' }
 )
 
 New-Item -ItemType Directory -Force (Join-Path $raiz 'descargas') | Out-Null

@@ -82,3 +82,7 @@ Y abrir http://localhost:8080.
 ## Añadirla a Teams
 
 En el canal del grupo: **+** (Añadir una pestaña) → **Sitio web** → pegar la URL de GitHub Pages → nombre «Mates II PAU». Para un simulacro concreto se puede enlazar su dirección directa (por ejemplo `…/#/simulacro/pau-2026-junio`) en una Tarea.
+
+## Banco de Álgebra (diciembre de 2026)
+
+94 ejercicios en `data/algebra/banco.js`, agrupados en siete temas. Incluye ideas, resoluciones, puntos débiles y enlaces a los originales. Descargar en `descargas/problemas-algebra.pdf` o imprimir `listado.html?serie=alg`. Alcance y comprobación de convocatorias: `FUENTES-ALGEBRA.md` y `data/algebra/cobertura.json`.

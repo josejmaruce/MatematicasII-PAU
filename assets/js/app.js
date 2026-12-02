@@ -731,8 +731,9 @@
   /* Problemas                                                           */
   /* ------------------------------------------------------------------ */
 
-  const ORDEN_SERIE = { cd: 0, int: 1 };
-  const temaNombre = id => (D.temasAnalisis.find(x => x.id === id) || { nombre: id }).nombre;
+  const ORDEN_SERIE = { cd: 0, int: 1, alg: 2 };
+  const temasBloque = id => id === "algebra" ? D.temasAlgebra : D.temasAnalisis;
+  const temaNombre = id => ([...D.temasAnalisis, ...(D.temasAlgebra || [])].find(x => x.id === id) || { nombre: id }).nombre;
   const refTitulo = p => `Ejercicio ${p.num}`;
   const ordenListado = (a, b) => a.num - b.num || ORDEN_SERIE[a.serie] - ORDEN_SERIE[b.serie];
   const PDFS_ANALISIS = [
@@ -756,7 +757,7 @@
 
     function filtrados() {
       const needle = state.q.trim().toLowerCase();
-      return D.listado.filter(p =>
+      return D.listado.filter(p => p.bloque === state.bloque &&
         (!needle || [refTitulo(p), p.fuente, p.enunciado, ...p.partes.map(x => x.texto), String(p.num)].join(' ').toLowerCase().includes(needle)));
     }
 
@@ -766,7 +767,7 @@
       const buscando = state.q.trim() !== '';
       return `
         <p class="small muted" style="margin:4px 0 12px">${plural(list.length, 'problema', 'problemas')}</p>
-        ${list.length ? `<div class="temas">${D.temasAnalisis.map(tm => {
+        ${list.length ? `<div class="temas">${temasBloque(state.bloque).map(tm => {
           const items = list.filter(p => p.tema === tm.id).sort(ordenListado);
           if (!items.length) return '';
           const open = buscando || abiertos.has(tm.id);
@@ -786,7 +787,8 @@
     }
 
     function render() {
-      const esAnalisis = state.bloque === 'analisis';
+      const disponible = ['analisis', 'algebra'].includes(state.bloque);
+      const pdfs = state.bloque === 'algebra' ? [{ href: 'descargas/problemas-algebra.pdf', nombre: 'Álgebra - Matemáticas II.pdf', texto: 'PDF Álgebra' }] : PDFS_ANALISIS;
       el.innerHTML = `
         <header class="page-head">
           <h1>Problemas</h1>
@@ -795,10 +797,10 @@
         <div class="prob-toolbar">
           ${segmented('bloque', D.bloques.map(b => ({ id: b.id, label: b.nombre, dot: true })), state.bloque, 'seg-blocks')}
         </div>
-        ${esAnalisis ? `
+        ${disponible ? `
           <div class="prob-filters">
             <div class="search-wrap">${icon('search')}<input class="search" type="search" placeholder="Buscar por número, año o palabra" value="${esc(state.q)}" aria-label="Buscar problemas"></div>
-            ${PDFS_ANALISIS.map(pdf => `<a class="btn" href="${pdf.href}" download="${pdf.nombre}">${icon('download')} ${pdf.texto}</a>`).join('')}
+            ${pdfs.map(pdf => `<a class="btn" href="${pdf.href}" download="${pdf.nombre}">${icon('download')} ${pdf.texto}</a>`).join('')}
           </div>
           <div id="lista">${renderLista()}</div>`
         : `<div class="empty" style="margin-top:8px">Los problemas de ${bloque(state.bloque).nombre} se añadirán más adelante.</div>`}`;
@@ -840,7 +842,7 @@
     return `<div class="statement">
       ${p.enunciado ? `<p>${esc(p.enunciado)}</p>` : ''}
       ${p.partes.length ? `<ul class="parts">${p.partes.map(x => `
-        <li><span class="pl">${x.letra})</span><span>${esc(x.texto)}</span>${x.puntos ? `<span class="pts">(${x.puntos} p.)</span>` : ''}</li>`).join('')}</ul>` : ''}
+        <li><span class="pl">${x.letra ? esc(x.letra) + ")" : ""}</span><span>${esc(x.texto)}</span>${x.puntos ? `<span class="pts">(${x.puntos} p.)</span>` : ''}</li>`).join('')}</ul>` : ''}
     </div>`;
   }
 
@@ -952,7 +954,7 @@
   function viewProblema(el, id) {
     const p = D.listado.find(x => x.id === id);
     if (!p) { el.innerHTML = notFound(); return; }
-    const vecinos = D.listado.filter(x => x.tema === p.tema).sort(ordenListado);
+    const vecinos = D.listado.filter(x => x.bloque === p.bloque && x.tema === p.tema).sort(ordenListado);
     const pos = vecinos.indexOf(p);
     const anterior = vecinos[pos - 1];
     const siguiente = vecinos[pos + 1];
@@ -964,7 +966,7 @@
 
     el.innerHTML = `
       <div class="sheet">
-        ${back('#/problemas?b=analisis', 'Problemas')}
+        ${back('#/problemas?b=' + p.bloque, 'Problemas')}
         <article class="problem">
           <aside class="gutter" aria-label="Datos del ejercicio">
             <span class="g-num">${p.num}</span>
@@ -976,6 +978,8 @@
             <h1 class="sr-only">${esc(refTitulo(p))}</h1>
             <div class="statement-block">${renderStatement(p)}</div>
             ${p.nota ? `<p class="note">${esc(p.nota)}</p>` : ''}
+            ${p.referenciaDosier ? `<p class="xs muted">${esc(p.referenciaDosier)}</p>` : ''}
+            ${p.url ? `<p class="xs"><a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">Consultar examen original</a></p>` : ''}
 
             <div class="actions">
               <button class="btn" data-idea aria-expanded="false" aria-controls="idea-box">Ver la idea</button>
