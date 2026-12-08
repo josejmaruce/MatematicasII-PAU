@@ -42,11 +42,11 @@
   }
   const terminado = e => e === 'ok1' || e === 'ok2' || e === 'fallado';
   const ESTADOS = {
-    ok1: { txt: 'Bien al primer intento', corto: 'Bien', cls: 'ok' },
-    ok2: { txt: 'Bien al segundo intento', corto: 'Bien (2.º)', cls: 'ok2' },
-    fallado: { txt: 'Fallado', corto: 'Fallado', cls: 'ko' },
-    reintento: { txt: 'Te queda un intento', corto: '1 intento más', cls: 'warn' },
-    pendiente: { txt: 'Pendiente', corto: 'Pendiente', cls: 'pend' }
+    ok1: { txt: 'Bien al primer intento', corto: 'Bien al 1.º', cls: 'ok' },
+    ok2: { txt: 'Bien al segundo intento', corto: 'Bien al 2.º', cls: 'ok2' },
+    fallado: { txt: 'Fallado en los dos intentos', corto: 'Fallado', cls: 'ko' },
+    reintento: { txt: 'Falló el primer intento; le queda otro', corto: 'Falló el 1.º', cls: 'warn' },
+    pendiente: { txt: 'Sin hacer', corto: 'Sin hacer', cls: 'pend' }
   };
 
   /* ------------------------------ Servidor ------------------------------ */

@@ -166,14 +166,14 @@
         <div class="section-head"><h2>Alumnos</h2><span class="small muted">Pulsa un nombre para ver todo su detalle</span></div>
         <div class="pf-tabla-wrap">
           <table class="pf-tabla">
-            <thead><tr><th>Alumno</th><th>Última actividad</th><th class="num">Conex.</th><th>Terminados</th><th class="num">Bien 1.º</th><th class="num">Bien 2.º</th><th class="num">Fallados</th><th class="num">Acierto</th><th>Más fallos</th></tr></thead>
+            <thead><tr><th>Alumno</th><th>Última actividad</th><th class="num">Conex.</th><th>Terminados</th><th class="num">Correctos</th><th class="num" title="Bien al primer intento">1.er int.</th><th class="num" title="Bien al segundo intento">2.º int.</th><th class="num" title="Fallados en los dos intentos">Fallados</th><th class="num">Acierto</th><th>Más fallos</th></tr></thead>
             <tbody>${al.map(a => `
               <tr>
                 <td><a href="#/profesor/${a.codigo}">${ctx.esc(a.nombre)} ${ctx.esc(a.apellido)}</a></td>
                 <td>${a.ultima ? fechaHora(a.ultima) : '<span class="muted">Sin entrar</span>'}</td>
                 <td class="num">${a.conexiones.length}</td>
                 <td><div class="pf-term"><span>${a.terminados}/40</span>${mini(a)}</div></td>
-                <td class="num">${a.ok1}</td><td class="num">${a.ok2}</td><td class="num">${a.fallados}</td>
+                <td class="num"><strong>${a.ok1 + a.ok2}</strong></td><td class="num">${a.ok1}</td><td class="num">${a.ok2}</td><td class="num">${a.fallados}</td>
                 <td class="num">${pct(a.ok1 + a.ok2, a.terminados)}</td>
                 <td class="small">${ctx.esc(a.peorTema)}</td>
               </tr>`).join('')}</tbody>
@@ -218,18 +218,30 @@
   function vistaAlumno(el, ctx, codigo) {
     const a = cache.alumnos.find(x => x.codigo === codigo);
     if (!a) { el.innerHTML = `${ctx.back('#/profesor', 'Toda la clase')}<div class="empty">No hay ningún alumno con ese código.</div>`; return; }
-    const filtros = { todos: 'Todos', fallado: 'Fallados', ok2: 'Bien al 2.º intento', reintento: 'Con un intento', pendiente: 'Pendientes' };
-    const visibles = a.est.filter(x => filtroEj === 'todos' || x.e === filtroEj);
+    // Filtros: cada uno dice exactamente qué ejercicios muestra.
+    const filtros = {
+      todos: ['Todos', () => true],
+      correctos: ['Correctos', x => x.e === 'ok1' || x.e === 'ok2'],
+      ok1: ['Bien al 1.er intento', x => x.e === 'ok1'],
+      ok2: ['Bien al 2.º intento', x => x.e === 'ok2'],
+      fallado: ['Fallados en los dos intentos', x => x.e === 'fallado'],
+      reintento: ['Fallado el 1.º, sin terminar', x => x.e === 'reintento'],
+      pendiente: ['Sin hacer', x => x.e === 'pendiente']
+    };
+    if (!filtros[filtroEj]) filtroEj = 'todos';
+    const visibles = a.est.filter(filtros[filtroEj][1]);
+    const nRe = a.est.filter(x => x.e === 'reintento').length, nPen = a.est.filter(x => x.e === 'pendiente').length;
+    const plural = (n, s, p) => `${n} ${n === 1 ? s : p}`;
     const dias = {};
     a.registros.forEach(r => { const k = new Date(r.ts).toDateString(); dias[k] = (dias[k] || 0) + 1; });
 
     el.innerHTML = `
-      ${cabecera(ctx, `${ctx.esc(a.nombre)} ${ctx.esc(a.apellido)}`, `Código ${a.codigo} · variante ${a.variante + 1} de los ejercicios · ${a.conexiones.length} conexiones`, true)}
+      ${cabecera(ctx, `${ctx.esc(a.nombre)} ${ctx.esc(a.apellido)}`, `Código ${a.codigo} · variante ${a.variante + 1} de los ejercicios · ${plural(a.conexiones.length, 'conexión', 'conexiones')}`, true)}
       <div class="grid-4 pr-stats">
-        <div class="stat"><div class="stat-value">${a.terminados}<span class="muted"> / 40</span></div><div class="stat-label">Terminados</div></div>
-        <div class="stat"><div class="stat-value">${a.ok1}</div><div class="stat-label">Bien al primer intento</div></div>
-        <div class="stat"><div class="stat-value">${a.ok2}</div><div class="stat-label">Bien al segundo intento</div></div>
-        <div class="stat"><div class="stat-value">${a.fallados}</div><div class="stat-label">Fallados (${pct(a.ok1 + a.ok2, a.terminados)} de acierto)</div></div>
+        <div class="stat"><div class="stat-value">${a.ok1 + a.ok2}<span class="muted"> / 40</span></div><div class="stat-label">Correctos (${a.ok1} al 1.er intento, ${a.ok2} al 2.º)</div></div>
+        <div class="stat"><div class="stat-value">${a.fallados}</div><div class="stat-label">Fallados en los dos intentos</div></div>
+        <div class="stat"><div class="stat-value">${a.terminados}<span class="muted"> / 40</span></div><div class="stat-label">Terminados (bien o fallados)</div></div>
+        <div class="stat"><div class="stat-value">${pct(a.ok1 + a.ok2, a.terminados)}</div><div class="stat-label">Acierto en los terminados</div></div>
       </div>
 
       <div class="pf-dos">
@@ -253,8 +265,13 @@
 
       <section class="section">
         <div class="section-head"><h2>Ejercicio a ejercicio</h2></div>
+        <p class="pf-resumen">
+          Ha resuelto bien <strong>${plural(a.ok1 + a.ok2, 'ejercicio', 'ejercicios')}</strong>
+          (${a.ok1} al primer intento y ${a.ok2} al segundo)${a.fallados ? `, ha fallado <strong>${a.fallados}</strong> en los dos intentos` : ''}${nRe ? `, tiene ${plural(nRe, 'ejercicio', 'ejercicios')} con el primer intento fallado y sin terminar` : ''}
+          y le ${nPen === 1 ? 'queda' : 'quedan'} <strong>${plural(nPen, 'ejercicio', 'ejercicios')} sin hacer</strong>.
+        </p>
         <div class="chips" role="group" aria-label="Filtrar ejercicios" style="margin-bottom:12px">
-          ${Object.keys(filtros).map(k => `<button class="chip" data-f="${k}" aria-pressed="${filtroEj === k}">${filtros[k]} (${k === 'todos' ? a.est.length : a.est.filter(x => x.e === k).length})</button>`).join('')}
+          ${Object.keys(filtros).map(k => `<button class="chip" data-f="${k}" aria-pressed="${filtroEj === k}">${filtros[k][0]} (${a.est.filter(filtros[k][1]).length})</button>`).join('')}
         </div>
         ${visibles.length ? visibles.map(x => `
           <details class="fold pf-ej" ${x.e === 'fallado' && filtroEj !== 'todos' ? 'open' : ''}>
