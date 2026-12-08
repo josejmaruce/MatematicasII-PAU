@@ -5,6 +5,7 @@ Web para preparar Matemáticas II (2.º Bachillerato): tests, banco de problemas
 - Web estática: HTML, CSS y JavaScript sin dependencias ni compilación.
 - Fórmulas con KaTeX (se carga desde CDN).
 - Sin cuentas: el progreso de cada estudiante se guarda solo en su navegador (`localStorage`).
+- Excepción: la sección **Práctica** usa un código anónimo por alumno y guarda los resultados en un repositorio privado de GitHub a través de un Cloudflare Worker; el profesor los ve en `#/profesor` (ver `scripts/servidor/INSTRUCCIONES.md`).
 
 ## Estructura
 
@@ -27,6 +28,12 @@ data/simulacros.js      Simulacros con revisión guiada (referencian problemas d
 data/examenes/*.js      Exámenes de la PAU de Matemáticas II 2017–2026 (Castilla y León), solo enunciados,
                         copiados de las propuestas oficiales de la USAL, con enlace a sus criterios
 data/errores.js         Errores frecuentes por bloque
+data/practica/ejercicios.js  Práctica: 40 plantillas (límites, derivadas, críticos, inflexión), con una versión distinta por alumno
+assets/js/practica*.js  Práctica: acceso por código, intérprete de expresiones, corrector y gráficas de progreso
+assets/js/profesor.js   Panel del profesor (#/profesor)
+scripts/servidor/       Cloudflare Worker que guarda los resultados en un repositorio privado de GitHub, e instrucciones
+scripts/probar-practica.js  Comprueba todas las versiones de los ejercicios: node scripts/probar-practica.js
+privado/                Códigos de acceso con nombres del alumnado (no se sube: está en .gitignore)
 examens_ejercicios/     PDFs originales (no se publican en la web)
 ```
 
@@ -86,3 +93,13 @@ En el canal del grupo: **+** (Añadir una pestaña) → **Sitio web** → pegar 
 ## Banco de Álgebra (diciembre de 2026)
 
 94 ejercicios en `data/algebra/banco.js`, agrupados en siete temas. Incluye ideas, resoluciones, puntos débiles y enlaces a los originales. Descargar en `descargas/problemas-algebra.pdf` o imprimir `listado.html?serie=alg`. Alcance y comprobación de convocatorias: `FUENTES-ALGEBRA.md` y `data/algebra/cobertura.json`.
+
+## Práctica con panel del profesor (diciembre de 2026)
+
+Sección *Práctica* (`#/practica`): 40 ejercicios de límites con L'Hôpital, derivadas compuestas, puntos críticos y puntos de inflexión, en niveles básico, medio y avanzado. Cada alumno recibe una versión distinta de cada ejercicio (mismos pasos, otros números).
+- El alumno entra con un código anónimo y escribe sus respuestas, que se corrigen al momento.
+- Tiene dos intentos por ejercicio, con una pista tras el primero, y gráficas de progreso.
+- Cada intento se guarda en un repositorio privado de GitHub mediante un Cloudflare Worker (`scripts/servidor/worker.js`).
+- El profesor lo consulta en `#/profesor` con su usuario y contraseña.
+
+Puesta en marcha: `scripts/servidor/INSTRUCCIONES.md`. Mientras `practicaURL` esté vacío en `data/config.js`, la sección aparece desactivada.

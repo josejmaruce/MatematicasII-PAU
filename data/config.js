@@ -1,7 +1,10 @@
 window.M2 = window.M2 || {};
 
 M2.config = {
-  curso: '2026-27'
+  curso: '2026-27',
+  // Dirección del servidor de la Práctica (Cloudflare Worker, ver scripts/servidor/INSTRUCCIONES.md),
+  // por ejemplo 'https://practica-mates2.<tu-subdominio>.workers.dev'. Vacía: la Práctica aparece desactivada.
+  practicaURL: ''
 };
 
 M2.bloques = [

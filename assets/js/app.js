@@ -40,6 +40,12 @@
     }
   }
 
+  // Fórmula suelta a HTML (vista previa de lo que escribe el alumno en la Práctica).
+  function texKatex(tex) {
+    if (!window.katex) return `<code>${esc(tex)}</code>`;
+    return window.katex.renderToString(tex, { throwOnError: false, macros: KATEX_MACROS });
+  }
+
   function toast(msg) {
     const n = document.createElement('div');
     n.className = 'toast';
@@ -97,9 +103,10 @@
     { href: '#/tests', key: 'tests', label: 'Tests', icon: 'test' },
     { href: '#/problemas', key: 'problemas', label: 'Problemas', icon: 'book' },
     { href: '#/simulacros', key: 'simulacros', label: 'Simulacros', icon: 'clock' },
+    { href: '#/practica', key: 'practica', label: 'Práctica', icon: 'bolt' },
     { href: '#/progreso', key: 'progreso', label: 'Progreso', icon: 'chart' }
   ];
-  const SECTION_OF = { test: 'tests', 'test-rapido': 'tests', problema: 'problemas', simulacro: 'simulacros', examen: 'simulacros' };
+  const SECTION_OF = { test: 'tests', 'test-rapido': 'tests', problema: 'problemas', simulacro: 'simulacros', examen: 'simulacros', profesor: 'practica' };
 
   function renderNav(section) {
     const cur = SECTION_OF[section] || section;
@@ -143,6 +150,14 @@
       case 'examen': viewExamenPAU(view, parts[1]); break;
       case 'errores': viewErrores(view, query); break;
       case 'progreso': viewProgreso(view); break;
+      case 'practica':
+        if (D.vistaPractica) D.vistaPractica(view, { esc, icon, back, typeset, katex: texKatex }, parts);
+        else view.innerHTML = notFound();
+        break;
+      case 'profesor':
+        if (D.vistaProfesor) D.vistaProfesor(view, { esc, icon, back, typeset, katex: texKatex }, parts);
+        else view.innerHTML = notFound();
+        break;
       default: view.innerHTML = notFound();
     }
     typeset(view);
