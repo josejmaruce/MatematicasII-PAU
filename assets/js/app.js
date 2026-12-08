@@ -104,9 +104,10 @@
     { href: '#/problemas', key: 'problemas', label: 'Problemas', icon: 'book' },
     { href: '#/simulacros', key: 'simulacros', label: 'Simulacros', icon: 'clock' },
     { href: '#/practica', key: 'practica', label: 'Práctica', icon: 'bolt' },
-    { href: '#/progreso', key: 'progreso', label: 'Progreso', icon: 'chart' }
+    { href: '#/progreso', key: 'progreso', label: 'Progreso', icon: 'chart' },
+    { href: '#/profesor', key: 'profesor', label: 'Profesor', icon: 'eye', desktopOnly: true }
   ];
-  const SECTION_OF = { test: 'tests', 'test-rapido': 'tests', problema: 'problemas', simulacro: 'simulacros', examen: 'simulacros', profesor: 'practica' };
+  const SECTION_OF = { test: 'tests', 'test-rapido': 'tests', problema: 'problemas', simulacro: 'simulacros', examen: 'simulacros' };
 
   function renderNav(section) {
     const cur = SECTION_OF[section] || section;

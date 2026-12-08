@@ -252,7 +252,8 @@
                 ${ctx.icon('chevron', 'chev')}
               </a>`).join('')}</div>`;
         }).join('') || '<div class="empty">No hay ejercicios con estos filtros.</div>'}
-      </section>`;
+      </section>
+      <p class="small" style="margin-top:32px"><a href="#/profesor">Panel del profesor</a></p>`;
 
     ctx.typeset(el);
     pintarAvisoCola();
