@@ -105,13 +105,18 @@ p { margin: 0; }
 .nav a[aria-current="page"] { color: var(--tinta); border-bottom-color: var(--tinta); }
 .icon-btn { width: 36px; height: 36px; border-radius: var(--r); border: 1px solid var(--border); background: var(--papel); display: grid; place-items: center; cursor: pointer; }
 .icon-btn:hover { border-color: var(--tinta); }
+.prof-btn { gap: 6px; white-space: nowrap; text-decoration: none; font-weight: 600; }
+.prof-btn .icon { width: 18px; height: 18px; }
+.prof-btn[aria-current="page"] { background: var(--tinta); color: var(--papel); border-color: var(--tinta); }
+.prof-acceso .icon { width: 22px; height: 22px; flex: none; }
+.pr-acceso .prof-acceso, .view > .prof-acceso { margin-top: var(--s5); }
 
 .container { max-width: var(--maxw); margin: 0 auto; padding: var(--s5) 24px 120px; outline: none; }
 .tabbar { display: none; }
 
 @media (max-width: 820px) {
   .nav { display: none; }
-  #theme-toggle { margin-left: auto; }
+  .prof-btn { margin-left: auto; }
   .container { padding: var(--s4) 16px 120px; }
   .tabbar {
     display: grid; grid-template-columns: repeat(6, 1fr);

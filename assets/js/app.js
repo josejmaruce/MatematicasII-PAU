@@ -104,8 +104,7 @@
     { href: '#/problemas', key: 'problemas', label: 'Problemas', icon: 'book' },
     { href: '#/simulacros', key: 'simulacros', label: 'Simulacros', icon: 'clock' },
     { href: '#/practica', key: 'practica', label: 'Práctica', icon: 'bolt' },
-    { href: '#/progreso', key: 'progreso', label: 'Progreso', icon: 'chart' },
-    { href: '#/profesor', key: 'profesor', label: 'Profesor', icon: 'eye', desktopOnly: true }
+    { href: '#/progreso', key: 'progreso', label: 'Progreso', icon: 'chart' }
   ];
   const SECTION_OF = { test: 'tests', 'test-rapido': 'tests', problema: 'problemas', simulacro: 'simulacros', examen: 'simulacros' };
 
@@ -115,6 +114,12 @@
       `<a href="${n.href}" ${n.key === cur ? 'aria-current="page"' : ''}>${n.label}</a>`).join('');
     document.querySelector('.tabbar').innerHTML = NAV.filter(n => !n.desktopOnly).map(n =>
       `<a href="${n.href}" ${n.key === cur ? 'aria-current="page"' : ''}>${icon(n.icon)}<span>${n.label}</span></a>`).join('');
+    // Acceso del profesor: botón fijo en la barra superior, visible también en el móvil.
+    const prof = document.getElementById('prof-link');
+    if (prof) {
+      prof.innerHTML = `${icon('eye')}<span>Profesor</span>`;
+      if (cur === 'profesor') prof.setAttribute('aria-current', 'page'); else prof.removeAttribute('aria-current');
+    }
   }
 
   let cleanups = [];
@@ -219,6 +224,10 @@
           </figcaption>
         </figure>
       </section>
+
+      <a class="resume prof-acceso" href="#/profesor">
+        ${icon('eye')}<span><strong>Profesorado:</strong> progreso, aciertos y fallos de cada alumno en la Práctica</span><span class="resume-go">Panel del profesor</span>
+      </a>
 
       ${enCurso ? `
       <a class="resume" href="#/simulacro/${enCurso.id}">

@@ -150,7 +150,9 @@
           <p class="error-text" role="alert" ${aviso ? '' : 'hidden'}>${ctx.esc(aviso || '')}</p>
         </form>
         <p class="small muted" style="margin-top:12px">Tus respuestas, tus aciertos y tus fallos se envían a tu profesor. No se pide ningún dato personal.</p>
-        <p class="small" style="margin-top:24px"><a href="#/profesor">Acceso del profesor</a></p>
+        <a class="resume prof-acceso" href="#/profesor">
+          ${ctx.icon('eye')}<span><strong>¿Eres profesor?</strong> Consulta el progreso de toda la clase</span><span class="resume-go">Panel del profesor</span>
+        </a>
       </div>`;
     const form = el.querySelector('form');
     const input = el.querySelector('#pr-codigo');
@@ -253,7 +255,9 @@
               </a>`).join('')}</div>`;
         }).join('') || '<div class="empty">No hay ejercicios con estos filtros.</div>'}
       </section>
-      <p class="small" style="margin-top:32px"><a href="#/profesor">Panel del profesor</a></p>`;
+      <a class="resume prof-acceso" href="#/profesor">
+        ${ctx.icon('eye')}<span><strong>Profesorado:</strong> progreso de toda la clase</span><span class="resume-go">Panel del profesor</span>
+      </a>`;
 
     ctx.typeset(el);
     pintarAvisoCola();
