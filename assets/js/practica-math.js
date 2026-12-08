@@ -10,7 +10,7 @@
     arctg: Math.atan, arctan: Math.atan, atan: Math.atan,
     sqrt: Math.sqrt, raiz: Math.sqrt,
     sen: Math.sin, sin: Math.sin, cos: Math.cos, tg: Math.tan, tan: Math.tan,
-    ln: Math.log, log: Math.log10, exp: Math.exp, abs: Math.abs
+    ln: Math.log, log: Math.log10, lg: Math.log10, exp: Math.exp, abs: Math.abs
   };
   const CONSTANTES = { pi: Math.PI, e: Math.E };
   // Nombres reconocidos, del más largo al más corto, para separar «senx» en «sen» + «x».
@@ -27,6 +27,8 @@
       .replace(/\*\*/g, '^')
       .replace(/√/g, 'sqrt')
       .replace(/π/g, 'pi')
+      .replace(/ℯ/g, 'e')
+      .replace(/[\u00a0\u200b]/g, ' ')
       .replace(/²/g, '^2').replace(/³/g, '^3')
       .replace(/á/g, 'a').replace(/í/g, 'i')
       .replace(/(\d),(\d)/g, '$1.$2')
@@ -180,7 +182,7 @@
   /* ------------------------ Escritura en LaTeX ------------------------- */
   // Para mostrar al alumno cómo se ha entendido lo que ha escrito.
 
-  const TEX_FN = { sen: '\\sin', sin: '\\sin', cos: '\\cos', tg: '\\tan', tan: '\\tan', ln: '\\ln', log: '\\log', exp: '\\exp',
+  const TEX_FN = { sen: '\\sin', sin: '\\sin', cos: '\\cos', tg: '\\tan', tan: '\\tan', ln: '\\ln', log: '\\log', lg: '\\log', exp: '\\exp',
     arcsen: '\\arcsin', arcsin: '\\arcsin', asin: '\\arcsin', arccos: '\\arccos', acos: '\\arccos', arctg: '\\arctan', arctan: '\\arctan', atan: '\\arctan' };
 
   function fmtNum(v) { return String(v).replace('.', '{,}'); }

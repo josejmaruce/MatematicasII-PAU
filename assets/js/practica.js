@@ -336,6 +336,8 @@
     let valores = ej.campos.map(() => '');
     let avisos = ej.campos.map(() => '');
     let marcas = null;               // resultado por campo del último intento
+    let modo = leer('mates2:practica:modo', 'ggb');   // 'ggb': editor de GeoGebra · 'texto': casilla de texto
+    let editores = [];               // API del editor de GeoGebra de cada campo
     const borradorKey = 'mates2:practica:borrador:' + s.codigo + ':' + id;
     const borrador = leer(borradorKey, null);
     if (borrador && borrador.length === valores.length) valores = borrador;
@@ -360,13 +362,21 @@
           <p class="small pr-cola" data-cola hidden></p>
           <div class="question">${ej.enunciado}</div>
 
+          ${fin ? '' : `
+          <div class="pr-modo small" role="group" aria-label="Forma de escribir la respuesta">
+            <span class="muted">Escribir con:</span>
+            <button type="button" class="chip" data-modo="ggb" aria-pressed="${modo === 'ggb'}">Teclado de GeoGebra</button>
+            <button type="button" class="chip" data-modo="texto" aria-pressed="${modo === 'texto'}">Texto</button>
+          </div>`}
           <form class="pr-campos" novalidate>
             ${ej.campos.map((c, k) => `
               <div class="pr-campo ${marcas ? (marcas[k] ? 'ok' : 'ko') : ''}">
                 <label for="pr-c${k}">${c.etiqueta}</label>
-                <input id="pr-c${k}" data-k="${k}" class="pr-input" autocomplete="off" autocapitalize="off" spellcheck="false"
+                ${!fin && modo === 'ggb'
+                  ? `<div class="pr-ggb" id="pr-ggb-${id}-${k}" data-k="${k}"><p class="ggb-msg small muted">Cargando el editor de GeoGebra…</p></div>`
+                  : `<input id="pr-c${k}" data-k="${k}" class="pr-input" autocomplete="off" autocapitalize="off" spellcheck="false"
                   placeholder="${c.tipo === 'lista' ? 'Ej.: -1; 2   o   ninguno' : c.tipo === 'valor' ? 'Ej.: 1/2, e^2, inf' : 'Ej.: 2x·cos(x^2)'}"
-                  value="${ctx.esc(valores[k])}" ${fin ? 'disabled' : ''}>
+                  value="${ctx.esc(valores[k])}" ${fin ? 'disabled' : ''}>`}
                 <div class="pr-vista small" data-vista="${k}" aria-live="polite"></div>
                 ${avisos[k] ? `<p class="error-text">${ctx.esc(avisos[k])}</p>` : ''}
                 ${fin && st.e === 'fallado' ? `<p class="small pr-sol">Solución: ${c.ver}</p>` : ''}
@@ -393,7 +403,8 @@
             <summary>Cómo escribir las respuestas</summary>
             <div class="fold-body small">
               <ul>
-                <li>Potencias con <code>^</code>: <code>x^2</code>, <code>e^(2x)</code>, <code>(x^2+1)^5</code>. La multiplicación puede ir con <code>*</code> o sin signo: <code>2x</code>, <code>3(x+1)</code>.</li>
+                <li><strong>Teclado de GeoGebra:</strong> usa sus botones (potencia, raíz, fracción, $e$, $\pi$) y la pestaña <strong>f(x)</strong> para sen, cos, ln… Con el teclado del ordenador también vale: <code>/</code> abre una fracción, <code>^</code> una potencia y la flecha → te saca de ellas. Para listas, separa con <code>;</code>.</li>
+                <li><strong>Texto:</strong> potencias con <code>^</code>: <code>x^2</code>, <code>e^(2x)</code>, <code>(x^2+1)^5</code>. La multiplicación puede ir con <code>*</code> o sin signo: <code>2x</code>, <code>3(x+1)</code>.</li>
                 <li>Funciones: <code>sen(x)</code> o <code>sin(x)</code>, <code>cos(x)</code>, <code>tg(x)</code>, <code>ln(x)</code>, <code>sqrt(x)</code> para la raíz, <code>e</code> y <code>pi</code>. Usa paréntesis: <code>sen(2x)^2</code> es $\sin^2(2x)$.</li>
                 <li>Números: <code>1/2</code>, <code>0,5</code> o <code>0.5</code>. Infinito: <code>inf</code> o <code>-inf</code>. Si no existe: <code>no existe</code>.</li>
                 <li>Varios valores, separados por punto y coma: <code>-1; 1</code> (o <code>±1</code>). Si no hay ninguno: <code>ninguno</code>.</li>
@@ -405,6 +416,14 @@
 
       ctx.typeset(el);
       pintarAvisoCola();
+      el.querySelectorAll('[data-modo]').forEach(b => b.addEventListener('click', () => {
+        leerEditores();
+        modo = b.dataset.modo;
+        guardar('mates2:practica:modo', modo);
+        render();
+      }));
+      editores = [];
+      if (!fin && modo === 'ggb') { montarEditores(); ej.campos.forEach((c, k) => pintarVista(k)); }
       el.querySelectorAll('.pr-input').forEach(inp => {
         const k = Number(inp.dataset.k);
         pintarVista(k);
@@ -420,6 +439,52 @@
       el.querySelector('form').addEventListener('submit', e => { e.preventDefault(); comprobar(); });
     }
 
+    // Editor de fórmulas de GeoGebra («evaluator»), uno por campo. Su contenido llega en sintaxis
+    // de GeoGebra (sqrt(x^(2)+3), ((ln(x))/(x)), sin(2x)^(2)…), que el corrector ya entiende.
+    const contenido = api => { try { const st = api.getEditorState(); return ((typeof st === 'string' ? JSON.parse(st) : st) || {}).content || ''; } catch (e) { return ''; } };
+    function leerEditores() { editores.forEach((api, k) => { if (api) valores[k] = contenido(api); }); }
+
+    function montarEditores() {
+      const css = getComputedStyle(document.documentElement);
+      const fondo = css.getPropertyValue('--papel').trim() || '#FFFFFF';
+      const tinta = css.getPropertyValue('--tinta').trim() || '#1A1A1A';
+      cargarGeoGebra().then(() => {
+        el.querySelectorAll('.pr-ggb').forEach(box => {
+          if (!box.isConnected) return;
+          const k = Number(box.dataset.k);
+          const ancho = Math.min(560, Math.max(240, Math.round(box.clientWidth)));
+          new window.GGBApplet({
+            appName: 'evaluator', width: ancho, height: 68, language: 'es', fontSize: 20,
+            editorBackgroundColor: fondo, editorForegroundColor: tinta, borderColor: fondo,
+            appletOnLoad(api) {
+              // Recupera lo escrito (tras un fallo o al volver al ejercicio). Justo al cargar, GeoGebra
+              // a veces ignora el contenido, así que se reintenta hasta que lo acepta.
+              const previo = valores[k];
+              // Hasta terminar, «Comprobar» usa lo guardado y no el editor (aún vacío).
+              const restaurar = (veces) => {
+                if (!box.isConnected) return;
+                if (!previo) { editores[k] = api; return; }
+                try { api.setEditorState(JSON.stringify({ content: previo })); } catch (e) { /* contenido no válido para GeoGebra */ }
+                if (contenido(api) || veces <= 0) { editores[k] = api; return; }
+                setTimeout(() => restaurar(veces - 1), 250);
+              };
+              setTimeout(() => restaurar(8), 0);
+              api.registerClientListener(ev => {
+                const tipo = Array.isArray(ev) ? ev[0] : ev && ev.type;
+                if (tipo !== 'editorKeyTyped' && tipo !== 'editorStop') return;
+                valores[k] = contenido(api);
+                guardar(borradorKey, valores);
+                if (avisos[k]) { avisos[k] = ''; box.parentElement.querySelector('.error-text')?.remove(); }
+                pintarVista(k);
+              });
+            }
+          }, true).inject(box.id);
+        });
+      }).catch(() => {
+        el.querySelectorAll('.pr-ggb').forEach(box => { box.innerHTML = '<p class="ggb-msg small">No se ha podido cargar GeoGebra. Pulsa «Texto» para escribir la respuesta.</p>'; });
+      });
+    }
+
     function pintarVista(k) {
       const box = el.querySelector(`[data-vista="${k}"]`);
       if (!box) return;
@@ -430,6 +495,7 @@
     }
 
     function comprobar() {
+      leerEditores();
       const res = ej.campos.map((c, k) => MX.comprobarCampo(c, valores[k]));
       let bloqueado = false;
       res.forEach((r, k) => {
@@ -462,6 +528,21 @@
     }
 
     render();
+  }
+
+  let ggbCarga = null;
+  function cargarGeoGebra() {
+    if (window.GGBApplet) return Promise.resolve();
+    if (!ggbCarga) {
+      ggbCarga = new Promise((resolve, reject) => {
+        const sc = document.createElement('script');
+        sc.src = 'https://www.geogebra.org/apps/deployggb.js';
+        sc.onload = resolve;
+        sc.onerror = () => { ggbCarga = null; reject(); };
+        document.head.appendChild(sc);
+      });
+    }
+    return ggbCarga;
   }
 
   const solucionTexto = ej => ej.campos.map(c => (c.tipo === 'lista' ? (c.sol.length ? c.sol.join('; ') : 'ninguno') : c.sol)).join(' | ');
