@@ -4,7 +4,7 @@ M2.config = {
   curso: '2026-27',
   // Dirección del servidor de la Práctica (Cloudflare Worker, ver scripts/servidor/INSTRUCCIONES.md),
   // por ejemplo 'https://practica-mates2.<tu-subdominio>.workers.dev'. Vacía: la Práctica aparece desactivada.
-  practicaURL: ''
+  practicaURL: 'https://practica-mates2.josejmaruce.workers.dev'
 };
 
 M2.bloques = [

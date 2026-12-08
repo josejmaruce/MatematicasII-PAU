@@ -1,0 +1,13 @@
+# Publicación del Worker con la herramienta oficial de Cloudflare (desde esta carpeta):
+#   npx wrangler@4 login     → autoriza tu cuenta de Cloudflare (una vez)
+#   npx wrangler@4 deploy    → publica worker.js
+# Los secretos (GITHUB_TOKEN, PROF_USUARIO, PROF_PASSWORD, TOKEN_SECRET) no van aquí:
+# se guardan con configurar.ps1, que los envía directamente a Cloudflare.
+name = "practica-mates2"
+main = "worker.js"
+compatibility_date = "2025-06-01"
+workers_dev = true
+
+[vars]
+REPO = "josejmaruce/practica-mates2-datos"
+ORIGENES = "https://josejmaruce.github.io"

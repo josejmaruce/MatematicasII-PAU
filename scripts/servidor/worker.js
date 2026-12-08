@@ -88,7 +88,7 @@ async function gh(env, ruta, init = {}) {
   return fetch(`https://api.github.com/repos/${env.REPO}/contents/${ruta}`, {
     ...init,
     headers: {
-      'Authorization': `Bearer ${env.GITHUB_TOKEN}`,
+      'Authorization': `Bearer ${String(env.GITHUB_TOKEN || '').trim()}`,
       'Accept': 'application/vnd.github+json',
       'X-GitHub-Api-Version': '2022-11-28',
       'User-Agent': 'practica-mates2',
@@ -189,7 +189,7 @@ async function igual(a, b) {
 }
 
 async function firma(env, texto) {
-  const clave = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.TOKEN_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const clave = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(env.TOKEN_SECRET).trim()), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const s = await crypto.subtle.sign('HMAC', clave, new TextEncoder().encode(texto));
   return btoa(String.fromCharCode(...new Uint8Array(s))).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
 }
@@ -197,7 +197,7 @@ async function firma(env, texto) {
 async function loginProfesor(env, d, ip) {
   if (!env.PROF_USUARIO || !env.PROF_PASSWORD || !env.TOKEN_SECRET) return { ok: false, error: 'configuracion' };
   const okU = await igual(String(d.usuario || '').trim().toLowerCase(), String(env.PROF_USUARIO).trim().toLowerCase());
-  const okP = await igual(String(d.password || ''), String(env.PROF_PASSWORD));
+  const okP = await igual(String(d.password || ''), String(env.PROF_PASSWORD).trim());
   if (!okU || !okP) { anotarFallo(ip); return { ok: false, error: 'credenciales' }; }
   const exp = Date.now() + SESION_PROFESOR_MS;
   return { ok: true, token: `${exp}.${await firma(env, 'prof:' + exp)}`, exp };
