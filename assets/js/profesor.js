@@ -288,7 +288,7 @@
                   ${respuestaHTML(ctx, x.ej, r.respuesta)}
                 </div>`).join('') : '<p class="small muted">Sin intentos.</p>'}
               <div class="pf-correcta small"><strong>Respuesta correcta:</strong> ${x.ej.campos.map(c => `<span class="pf-resp"><span class="muted">${c.etiqueta}</span> ${c.ver}</span>`).join('')}</div>
-              <details class="fold"><summary class="small">Pista y resolución</summary><div class="fold-body small"><p><strong>Pista:</strong> ${x.ej.pista}</p><p><strong>Resolución:</strong> ${x.ej.solucion}</p></div></details>
+              <details class="fold"><summary class="small">Pista y resolución</summary><div class="fold-body small"><p><strong>Pista:</strong> ${x.ej.pista}</p><div><strong>Resolución:</strong> ${x.ej.solucion}</div></div></details>
             </div>
           </details>`).join('') : '<div class="empty">No hay ejercicios en este grupo.</div>'}
       </section>`;

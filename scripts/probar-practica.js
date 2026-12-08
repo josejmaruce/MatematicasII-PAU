@@ -91,6 +91,32 @@ PR.plantillas.forEach(pl => {
   });
 });
 
+// Resoluciones detalladas de puntos críticos e inflexión: cada cuenta que se escribe se comprueba.
+const ARGS = { P01: 1, P02: 1, P03: 1, P04: 1, P05: 1, P06: 1, P07: 1, P08: 1, I01: 1, I02: 1, I03: 1, I04: 1, I05: 1, I06: 1 };
+PR.plantillas.filter(pl => ARGS[pl.id]).forEach(pl => pl.params.forEach(params => {
+  const ej = { id: pl.id, ...pl.gen(params) };
+  const { info } = PR.resolver[pl.id](...params);
+  const g = fn(ej.verif.f);
+  const [lo, hi] = ej.verif.rango;
+  const donde = `${pl.id} ${JSON.stringify(params)}`;
+  for (let k = 1; k < 12; k++) {
+    const x = lo + (hi - lo) * (k + 0.37) / 12.5;
+    if (!cerca(info.f(x), g(x), 1e-9)) { fallo(`${donde}: f de la resolución ≠ f del enunciado en x=${x}`); break; }
+    if (!cerca(info.fp(x), d1(g, x), 1e-5)) { fallo(`${donde}: f' escrita ≠ f' numérica en x=${x}`); break; }
+    if (!cerca(info.f2(x), d2(g, x), 1e-3)) { fallo(`${donde}: f'' escrita ≠ f'' numérica en x=${x}`); break; }
+  }
+  (info.puntos || []).forEach(p => {
+    if (Math.abs(info.fp(p.x)) > 1e-9) fallo(`${donde}: f'(${p.x}) no es 0`);
+    if (!cerca(p.y, info.f(p.x), 1e-9)) fallo(`${donde}: ordenada ${p.y} ≠ f(${p.x})=${info.f(p.x)}`);
+    if (!cerca(p.d2, info.f2(p.x), 1e-9)) fallo(`${donde}: f''(${p.x}) escrita ${p.d2} ≠ ${info.f2(p.x)}`);
+  });
+  (info.inflexion || []).forEach(p => {
+    if (Math.abs(info.f2(p.x)) > 1e-9) fallo(`${donde}: f''(${p.x}) no es 0`);
+    if (!cerca(p.y, info.f(p.x), 1e-9)) fallo(`${donde}: ordenada ${p.y} ≠ f(${p.x})`);
+  });
+  if (/undefined|NaN|Infinity(?!\})/.test(ej.solucion.replace(/\\infty/g, ''))) fallo(`${donde}: la resolución contiene undefined/NaN`);
+}));
+
 // Formas equivalentes que escribiría un alumno (sobre la variante 0).
 const v0 = PR.generar(0);
 const e0 = id => v0.find(e => e.id === id);
