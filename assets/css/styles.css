@@ -495,8 +495,12 @@ details.tema[open] > summary::after { content: '−'; }
 .pr-campo label { display: block; font-weight: 600; margin-bottom: 6px; }
 .pr-input { width: 100%; max-width: 520px; padding: 10px 12px; font-size: 18px; font-family: var(--font-ui); }
 .pr-input:disabled { background: var(--reposo); color: var(--tinta); -webkit-text-fill-color: var(--tinta); opacity: 1; }
-.pr-campo.ok .pr-input { border-color: var(--ok); }
-.pr-campo.ko .pr-input { border-color: var(--ko); }
+.pr-campo { --campo-ok: color-mix(in srgb, var(--ok) 20%, var(--papel)); --campo-ko: color-mix(in srgb, var(--ko) 20%, var(--papel)); }
+.pr-campo.ok .pr-input, .pr-campo.ok .pr-input:disabled { border-color: var(--ok); background: var(--campo-ok); }
+.pr-campo.ko .pr-input, .pr-campo.ko .pr-input:disabled { border-color: var(--ko); background: var(--campo-ko); }
+.pr-ggb { max-width: 560px; border: 1px solid var(--border-strong); }
+.pr-campo.ok .pr-ggb { border-color: var(--ok); background: var(--campo-ok); }
+.pr-campo.ko .pr-ggb { border-color: var(--ko); background: var(--campo-ko); }
 .pr-vista { min-height: 1.6em; margin-top: 6px; overflow-x: auto; }
 .pr-sol { margin-top: 6px; color: var(--ok); }
 .pr-ayuda { margin-top: var(--s5); }

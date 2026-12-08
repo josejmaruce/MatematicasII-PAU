@@ -351,6 +351,10 @@
       if (ultimo && ultimo.respuesta && valores.every(v => !v)) valores = String(ultimo.respuesta).split(' | ').slice(0, valores.length);
       const intento = Math.min(st.r.length + 1, 2);
       const sig = EJ.slice(idx + 1).concat(EJ.slice(0, idx)).find(e => !terminado(estado(d.registros, e.id).e));
+      // Color de cada casilla según el último intento: verde si ese campo estaba bien, rojo si no.
+      const marcasUlt = ultimo ? (ultimo.correcto ? ej.campos.map(() => true)
+        : ej.campos.map((c, k) => MX.comprobarCampo(c, String(ultimo.respuesta || '').split(' | ')[k] || '').estado === 'ok')) : null;
+      const marcaVista = marcas || marcasUlt;
 
       el.innerHTML = `
         <div class="quiz pr-ejercicio">
@@ -370,7 +374,7 @@
           </div>`}
           <form class="pr-campos" novalidate>
             ${ej.campos.map((c, k) => `
-              <div class="pr-campo ${marcas ? (marcas[k] ? 'ok' : 'ko') : ''}">
+              <div class="pr-campo ${marcaVista ? (marcaVista[k] ? 'ok' : 'ko') : ''}">
                 <label for="pr-c${k}">${c.etiqueta}</label>
                 ${!fin && modo === 'ggb'
                   ? `<div class="pr-ggb" id="pr-ggb-${id}-${k}" data-k="${k}"><p class="ggb-msg small muted">Cargando el editor de GeoGebra…</p></div>`
@@ -428,6 +432,7 @@
         const k = Number(inp.dataset.k);
         pintarVista(k);
         inp.addEventListener('input', () => {
+          inp.parentElement.classList.remove('ok', 'ko');   // al corregir, la casilla deja de estar marcada
           valores[k] = inp.value;
           guardar(borradorKey, valores);
           if (avisos[k]) { avisos[k] = ''; inp.parentElement.querySelector('.error-text')?.remove(); }
@@ -448,14 +453,21 @@
       const css = getComputedStyle(document.documentElement);
       const fondo = css.getPropertyValue('--papel').trim() || '#FFFFFF';
       const tinta = css.getPropertyValue('--tinta').trim() || '#1A1A1A';
+      // Mismos tonos que las casillas de texto: 20 % del color de acierto/fallo sobre el fondo.
+      const rgb = h => { const m = /^#?([0-9a-f]{6})$/i.exec(String(h).trim()); return m ? [0, 2, 4].map(i => parseInt(m[1].substr(i, 2), 16)) : null; };
+      const mezcla = (a, b, p) => { const A = rgb(a), B = rgb(b); return A && B ? '#' + A.map((v, i) => Math.round(v * p + B[i] * (1 - p)).toString(16).padStart(2, '0')).join('') : b; };
+      const okBg = mezcla(css.getPropertyValue('--ok'), fondo, 0.2);
+      const koBg = mezcla(css.getPropertyValue('--ko'), fondo, 0.2);
       cargarGeoGebra().then(() => {
         el.querySelectorAll('.pr-ggb').forEach(box => {
           if (!box.isConnected) return;
           const k = Number(box.dataset.k);
+          const campo = box.parentElement.classList;
+          const fondoCampo = campo.contains('ok') ? okBg : campo.contains('ko') ? koBg : fondo;
           const ancho = Math.min(560, Math.max(240, Math.round(box.clientWidth)));
           new window.GGBApplet({
             appName: 'evaluator', width: ancho, height: 68, language: 'es', fontSize: 20,
-            editorBackgroundColor: fondo, editorForegroundColor: tinta, borderColor: fondo,
+            editorBackgroundColor: fondoCampo, editorForegroundColor: tinta, borderColor: fondoCampo,
             appletOnLoad(api) {
               // Recupera lo escrito (tras un fallo o al volver al ejercicio). Justo al cargar, GeoGebra
               // a veces ignora el contenido, así que se reintenta hasta que lo acepta.
@@ -520,7 +532,7 @@
       d.cola.push({ ...reg, solucion: solucionTexto(ej) });
       guardarDatos(s.codigo, d);
       borrar(borradorKey);
-      marcas = ej.campos.length > 1 ? res.map(r => r.estado === 'ok') : null;
+      marcas = res.map(r => r.estado === 'ok');
       if (!correcto && reg.intento === 1) valores = valores.slice();   // se conserva lo escrito para corregirlo
       render();
       el.querySelector('.feedback')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
